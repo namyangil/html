@@ -1,46 +1,516 @@
-<!doctype html>
-
-<html>
+<!DOCTYPE html>
+<html lang="ko">
 <head>
-  <meta charset="utf-8">
-  <title>HTML Example</title>
-  
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/about.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>사과 게임 🍎</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            max-width: 800px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 2.5rem;
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .score-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .score-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .score-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .selected-sum {
+            font-size: 1.2rem;
+            color: #e74c3c;
+            font-weight: bold;
+            margin-bottom: 10px;
+            min-height: 30px;
+        }
+
+        .apple-grid {
+            display: grid;
+            grid-template-columns: repeat(9, 1fr);
+            gap: 8px;
+            margin: 20px auto;
+            max-width: 720px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+        }
+
+        .apple {
+            aspect-ratio: 1;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.2s;
+            position: relative;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .apple:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .apple.selected {
+            transform: scale(1.15);
+            box-shadow: 0 0 15px rgba(231, 76, 60, 0.8);
+            border: 3px solid #e74c3c;
+            animation: pulse 0.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        .apple.removing {
+            animation: fadeOut 0.3s ease-out forwards;
+        }
+
+        @keyframes fadeOut {
+            to {
+                opacity: 0;
+                transform: scale(0);
+            }
+        }
+
+        .apple-color-1 { background: linear-gradient(135deg, #ff6b6b, #ee5a6f); }
+        .apple-color-2 { background: linear-gradient(135deg, #feca57, #ff9ff3); }
+        .apple-color-3 { background: linear-gradient(135deg, #48dbfb, #0abde3); }
+        .apple-color-4 { background: linear-gradient(135deg, #ff9ff3, #feca57); }
+        .apple-color-5 { background: linear-gradient(135deg, #54a0ff, #2e86de); }
+        .apple-color-6 { background: linear-gradient(135deg, #5f27cd, #341f97); }
+        .apple-color-7 { background: linear-gradient(135deg, #00d2d3, #01a3a4); }
+        .apple-color-8 { background: linear-gradient(135deg, #ff6348, #ee5a6f); }
+        .apple-color-9 { background: linear-gradient(135deg, #ff9f43, #feca57); }
+
+        .game-info {
+            margin-top: 20px;
+            padding: 15px;
+            background: #fff3cd;
+            border-radius: 10px;
+            color: #856404;
+            font-size: 0.9rem;
+        }
+
+        .restart-btn {
+            margin-top: 20px;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 10px;
+            background: #667eea;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .restart-btn:hover {
+            background: #5568d3;
+            transform: scale(1.05);
+        }
+
+        .game-over {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .game-over-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .game-over-content h2 {
+            color: #e74c3c;
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+        }
+
+        .game-over-content p {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        @media (max-width: 800px) {
+            .apple-grid {
+                grid-template-columns: repeat(6, 1fr);
+                gap: 6px;
+                padding: 15px;
+            }
+
+            .apple {
+                font-size: 1.2rem;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .apple-grid {
+                grid-template-columns: repeat(5, 1fr);
+            }
+        }
+    </style>
 </head>
 <body>
-  <section class="center">
-    <aside class="sidebar"></aside>
-    
-    <section class="contents">
-      <!-- page will be include here -->
-      <section id="page" class="page">
-        <section id="about">
-          <section class="frame">
-            <h2><b>HELLO</b>WORLD</h2>
+    <div class="game-container">
+        <h1>🍎 사과 게임</h1>
+        
+        <div class="score-board">
+            <div class="score-item">
+                <div class="score-label">제거한 사과</div>
+                <div class="score-value" id="score">0</div>
+            </div>
+            <div class="score-item">
+                <div class="score-label">최고 기록</div>
+                <div class="score-value" id="highScore">0</div>
+            </div>
+        </div>
+
+        <div class="selected-sum" id="selectedSum"></div>
+
+        <div class="apple-grid" id="appleGrid"></div>
+
+        <button class="restart-btn" onclick="restartGame()">게임 다시 시작</button>
+
+        <div class="game-info">
+            💡 마우스로 드래그하여 사과를 선택하세요. 선택한 사과의 숫자 합이 10이면 사과가 사라집니다!
+        </div>
+    </div>
+
+    <div class="game-over" id="gameOver">
+        <div class="game-over-content">
+            <h2>게임 종료!</h2>
+            <p>제거한 사과: <span id="finalScore">0</span>개</p>
+            <p>최고 기록: <span id="finalHighScore">0</span>개</p>
+            <button class="restart-btn" onclick="restartGame()">다시 시작</button>
+        </div>
+    </div>
+
+    <script>
+        const appleGrid = document.getElementById('appleGrid');
+        const scoreElement = document.getElementById('score');
+        const highScoreElement = document.getElementById('highScore');
+        const selectedSumElement = document.getElementById('selectedSum');
+        const gameOverElement = document.getElementById('gameOver');
+        const finalScoreElement = document.getElementById('finalScore');
+        const finalHighScoreElement = document.getElementById('finalHighScore');
+
+        const GRID_ROWS = 6;
+        const GRID_COLS = 9;
+        const TOTAL_APPLES = GRID_ROWS * GRID_COLS;
+
+        let apples = [];
+        let selectedApples = new Set();
+        let isDragging = false;
+        let score = 0;
+        let highScore = parseInt(localStorage.getItem('appleGameHighScore') || '0');
+
+        highScoreElement.textContent = highScore;
+
+        // 사과 생성 함수
+        function createApples() {
+            apples = [];
+            appleGrid.innerHTML = '';
             
-            <div class="cat">
-              <div class="picture">
-                <img src="images/mew.png" alt="Mew">
-              </div>
-              <small>Mew</small>
-            </div>
-            <div class="cat">
-              <div class="picture">
-                <img src="images/siesta.png" alt="Siesta">
-              </div>
-              <small>Siesta</small>
-            </div>
-            <div class="cat">
-              <div class="picture">
-                <img src="images/tiger.png" alt="Tiger">
-              </div>
-              <small>Tiger</small>
-            </div>
-          </section>
-        </section>
-      </section>
-    </section>
-  </section>
+            for (let i = 0; i < TOTAL_APPLES; i++) {
+                const value = Math.floor(Math.random() * 9) + 1;
+                apples.push({
+                    id: i,
+                    value: value,
+                    element: null,
+                    removed: false
+                });
+            }
+
+            apples.forEach((apple, index) => {
+                const appleElement = document.createElement('div');
+                appleElement.className = `apple apple-color-${apple.value}`;
+                appleElement.textContent = apple.value;
+                appleElement.dataset.id = apple.id;
+                apple.element = appleElement;
+                appleGrid.appendChild(appleElement);
+            });
+        }
+
+        // 선택된 사과들의 합 계산
+        function updateSelectedSum() {
+            if (selectedApples.size === 0) {
+                selectedSumElement.textContent = '';
+                return;
+            }
+
+            const sum = Array.from(selectedApples).reduce((total, id) => {
+                return total + apples[id].value;
+            }, 0);
+
+            selectedSumElement.textContent = `선택한 합: ${sum}${sum === 10 ? ' ✓' : ''}`;
+            
+            if (sum === 10) {
+                selectedSumElement.style.color = '#00b894';
+            } else {
+                selectedSumElement.style.color = '#e74c3c';
+            }
+        }
+
+        // 사과 선택 처리
+        function selectApple(id) {
+            if (apples[id].removed) return;
+            
+            if (selectedApples.has(id)) {
+                selectedApples.delete(id);
+                apples[id].element.classList.remove('selected');
+            } else {
+                selectedApples.add(id);
+                apples[id].element.classList.add('selected');
+            }
+            updateSelectedSum();
+        }
+
+        // 선택된 사과 제거
+        function removeSelectedApples() {
+            if (selectedApples.size === 0) return;
+
+            const sum = Array.from(selectedApples).reduce((total, id) => {
+                return total + apples[id].value;
+            }, 0);
+
+            if (sum === 10) {
+                // 제거된 사과 수 저장
+                const removedCount = selectedApples.size;
+                
+                // 제거 애니메이션
+                selectedApples.forEach(id => {
+                    apples[id].element.classList.add('removing');
+                    apples[id].removed = true;
+                });
+
+                setTimeout(() => {
+                    selectedApples.forEach(id => {
+                        apples[id].element.remove();
+                    });
+                    selectedApples.clear();
+                    updateSelectedSum();
+                    
+                    score += removedCount;
+                    scoreElement.textContent = score;
+
+                    // 최고 기록 업데이트
+                    if (score > highScore) {
+                        highScore = score;
+                        highScoreElement.textContent = highScore;
+                        localStorage.setItem('appleGameHighScore', highScore);
+                    }
+
+                    // 게임 종료 체크
+                    checkGameOver();
+                }, 300);
+            } else {
+                // 합이 10이 아니면 선택 해제
+                selectedApples.forEach(id => {
+                    apples[id].element.classList.remove('selected');
+                });
+                selectedApples.clear();
+                updateSelectedSum();
+            }
+        }
+
+        // 게임 종료 체크
+        function checkGameOver() {
+            const remainingApples = apples.filter(apple => !apple.removed);
+            
+            if (remainingApples.length === 0) {
+                finalScoreElement.textContent = score;
+                finalHighScoreElement.textContent = highScore;
+                gameOverElement.style.display = 'flex';
+            } else {
+                // 남은 사과 중에서 합이 10이 되는 조합이 있는지 확인
+                const values = remainingApples.map(apple => apple.value);
+                const canContinue = canMakeTen(values);
+                
+                if (!canContinue) {
+                    finalScoreElement.textContent = score;
+                    finalHighScoreElement.textContent = highScore;
+                    gameOverElement.style.display = 'flex';
+                }
+            }
+        }
+
+        // 합이 10이 되는 조합이 있는지 확인하는 함수
+        function canMakeTen(values) {
+            // 간단한 체크: 모든 조합을 확인하기보다는 일반적인 경우들을 체크
+            // 1-9, 2-8, 3-7, 4-6, 5-5, 1-2-7, 1-3-6, 1-4-5, 2-3-5, 2-4-4, 3-3-4 등
+            const sorted = [...values].sort((a, b) => a - b);
+            const pairs = [
+                [1, 9], [2, 8], [3, 7], [4, 6], [5, 5],
+                [1, 2, 7], [1, 3, 6], [1, 4, 5],
+                [2, 3, 5], [2, 4, 4], [3, 3, 4],
+                [1, 1, 8], [1, 2, 2, 5], [1, 1, 2, 6],
+                [2, 2, 2, 4], [1, 1, 1, 7], [1, 1, 3, 5]
+            ];
+
+            for (let pair of pairs) {
+                const count = {};
+                pair.forEach(num => count[num] = (count[num] || 0) + 1);
+                const sortedCount = {};
+                sorted.forEach(num => sortedCount[num] = (sortedCount[num] || 0) + 1);
+                
+                let canMake = true;
+                for (let num in count) {
+                    if ((sortedCount[num] || 0) < count[num]) {
+                        canMake = false;
+                        break;
+                    }
+                }
+                if (canMake) return true;
+            }
+
+            return false;
+        }
+
+        // 게임 다시 시작
+        function restartGame() {
+            score = 0;
+            scoreElement.textContent = score;
+            selectedApples.clear();
+            updateSelectedSum();
+            gameOverElement.style.display = 'none';
+            createApples();
+        }
+
+        // 마우스 이벤트 처리
+        appleGrid.addEventListener('mousedown', (e) => {
+            if (e.target.classList.contains('apple')) {
+                e.preventDefault();
+                isDragging = true;
+                const id = parseInt(e.target.dataset.id);
+                selectApple(id);
+            }
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (isDragging) {
+                e.preventDefault();
+                const element = document.elementFromPoint(e.clientX, e.clientY);
+                if (element && element.classList.contains('apple')) {
+                    const id = parseInt(element.dataset.id);
+                    if (!apples[id].removed && !selectedApples.has(id)) {
+                        selectApple(id);
+                    }
+                }
+            }
+        });
+
+        document.addEventListener('mouseup', (e) => {
+            if (isDragging) {
+                isDragging = false;
+                removeSelectedApples();
+            }
+        });
+
+        // 터치 이벤트 처리 (모바일)
+        let touchStartElement = null;
+
+        appleGrid.addEventListener('touchstart', (e) => {
+            if (e.target.classList.contains('apple')) {
+                e.preventDefault();
+                isDragging = true;
+                touchStartElement = e.target;
+                const id = parseInt(e.target.dataset.id);
+                selectApple(id);
+            }
+        });
+
+        appleGrid.addEventListener('touchmove', (e) => {
+            if (isDragging) {
+                e.preventDefault();
+                const touch = e.touches[0];
+                const element = document.elementFromPoint(touch.clientX, touch.clientY);
+                if (element && element.classList.contains('apple') && element !== touchStartElement) {
+                    const id = parseInt(element.dataset.id);
+                    selectApple(id);
+                    touchStartElement = element;
+                }
+            }
+        });
+
+        document.addEventListener('touchend', (e) => {
+            if (isDragging) {
+                e.preventDefault();
+                isDragging = false;
+                removeSelectedApples();
+                touchStartElement = null;
+            }
+        });
+
+        // 게임 초기화
+        createApples();
+    </script>
 </body>
 </html>
